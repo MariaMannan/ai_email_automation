@@ -5,6 +5,8 @@ A production-ready email response generation system powered by Google Gemini.
 
 import streamlit as st
 import time
+import base64
+import os
 from ai_engine import generate_email_response, get_model_info, check_api_availability
 from utils import (
     copy_to_clipboard,
@@ -21,8 +23,31 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
+
 # ─── Premium CSS ──────────────────────────────────────────────────────────────
-st.markdown("""
+# def get_base64_of_bin_file(bin_file):
+#     with open(bin_file, "rb") as f:
+#         data = f.read()
+#     return base64.b64encode(data).decode()
+
+
+# bg_img_path = "img/background.avif"
+# if os.path.exists(bg_img_path):
+#     bg_base64 = get_base64_of_bin_file(bg_img_path)
+#     st.markdown(
+#         f"""
+#     <style>
+#     .stApp {{
+#         background: url("data:image/webp;base64,{{bg_base64}}") no-repeat center center fixed !important;
+#         background-size: cover !important;
+#     }}
+#     </style>
+#     """,
+#         unsafe_allow_html=True,
+#     )
+
+st.markdown(
+    """
 <style>
 /* ── Import premium font ─────────────────────────────────── */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
@@ -31,7 +56,7 @@ st.markdown("""
 *, *::before, *::after { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important; }
 
 .stApp {
-    background: #0a0a0f;
+    background: linear-gradient(135deg, #3b1c32 0%, #1a0f1c 100%);
 }
 
 /* Remove default Streamlit padding bloat */
@@ -347,32 +372,40 @@ div[data-testid="stFileUploader"] {
     border-right: 1px solid rgba(255,255,255,0.04) !important;
 }
 </style>
-""", unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)
 
 
 # ─── Hero Section ─────────────────────────────────────────────────────────────
 api_status = check_api_availability()
 model_info = get_model_info("Gemini")
 
-st.markdown("""
+st.markdown(
+    """
 <div class="hero-section">
     <div class="hero-badge">⚡ AI-Powered Support</div>
     <div class="hero-title">Smart Email Replies</div>
     <div class="hero-sub">Generate professional customer responses instantly with Gemini AI</div>
-""", unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)
 
 # Status pills
 gemini_status = "pill-active" if api_status["gemini_available"] else ""
 status_icon = "🟢" if api_status["gemini_available"] else "🔴"
 status_text = "Connected" if api_status["gemini_available"] else "Not Connected"
 
-st.markdown(f"""
+st.markdown(
+    f"""
     <div class="status-row">
         <div class="status-pill {gemini_status}">{status_icon} Gemini {status_text}</div>
         <div class="status-pill pill-model">✦ {model_info['model']}</div>
     </div>
 </div>
-""", unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)
 
 st.markdown('<div class="sep"></div>', unsafe_allow_html=True)
 
@@ -382,7 +415,9 @@ col_left, col_spacer, col_right = st.columns([5, 0.5, 5])
 
 # ── LEFT COLUMN: Input ────────────────────────────────────────────────────────
 with col_left:
-    st.markdown('<div class="card-label">📨 Customer Email</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="card-label">📨 Customer Email</div>', unsafe_allow_html=True
+    )
 
     # Input tabs
     tab_paste, tab_upload = st.tabs(["Paste Text", "Upload File"])
@@ -418,13 +453,20 @@ with col_left:
             email_input = email_input_upload
 
     # Config row
-    st.markdown('<div class="card-label" style="margin-top:1.2rem;">⚙️ Configuration</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="card-label" style="margin-top:1.2rem;">⚙️ Configuration</div>',
+        unsafe_allow_html=True,
+    )
 
     c1, c2 = st.columns(2)
     with c1:
-        tone = st.selectbox("Tone", ["Professional", "Friendly", "Formal"], label_visibility="visible")
+        tone = st.selectbox(
+            "Tone", ["Professional", "Friendly", "Formal"], label_visibility="visible"
+        )
     with c2:
-        email_type = st.selectbox("Category", ["Inquiry", "Complaint", "Refund"], label_visibility="visible")
+        email_type = st.selectbox(
+            "Category", ["Inquiry", "Complaint", "Refund"], label_visibility="visible"
+        )
 
     st.markdown("")  # spacer
 
@@ -450,7 +492,9 @@ with col_right:
             st.error("Gemini API not configured — add GEMINI_API_KEY to .env")
         else:
             with st.spinner("Generating…"):
-                result = generate_email_response(email_input, tone, email_type, "Gemini")
+                result = generate_email_response(
+                    email_input, tone, email_type, "Gemini"
+                )
 
             if result["success"]:
                 st.session_state.generated_response = result
@@ -485,14 +529,17 @@ with col_right:
 
         # Stats
         stats = get_stats(email_input, reply)
-        st.markdown(f"""
+        st.markdown(
+            f"""
         <div class="stats-grid">
             <div class="stat-card"><div class="stat-num">{stats['original_words']}</div><div class="stat-lbl">Input Words</div></div>
             <div class="stat-card"><div class="stat-num">{stats['reply_words']}</div><div class="stat-lbl">Reply Words</div></div>
             <div class="stat-card"><div class="stat-num">{stats['original_chars']}</div><div class="stat-lbl">Input Chars</div></div>
             <div class="stat-card"><div class="stat-num">{stats['reply_chars']}</div><div class="stat-lbl">Reply Chars</div></div>
         </div>
-        """, unsafe_allow_html=True)
+        """,
+            unsafe_allow_html=True,
+        )
 
         # Model tag
         model_used = response.get("model", "Gemini")
@@ -502,18 +549,24 @@ with col_right:
 
     else:
         # Empty state
-        st.markdown("""
+        st.markdown(
+            """
         <div class="response-card" style="text-align:center; opacity:0.35; padding: 4rem 2rem;">
             <div style="font-size: 2.5rem; margin-bottom: 0.8rem;">✦</div>
             <div style="font-size: 0.95rem; color: #94a3b8;">Paste a customer email and click Generate</div>
         </div>
-        """, unsafe_allow_html=True)
+        """,
+            unsafe_allow_html=True,
+        )
 
 
 # ─── Footer ──────────────────────────────────────────────────────────────────
 st.markdown('<div class="sep"></div>', unsafe_allow_html=True)
-st.markdown("""
+st.markdown(
+    """
 <div class="footer-text">
     Built with <span>Streamlit</span> & <span>Google Gemini</span> · Secure · Fast · Intelligent
 </div>
-""", unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)
